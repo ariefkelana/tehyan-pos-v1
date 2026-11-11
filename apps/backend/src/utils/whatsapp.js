@@ -203,8 +203,12 @@ function buildOrderReceiptMessage(order, payment) {
         let mod = '';
         if (it.modifiers) {
           try {
-            const p = JSON.parse(it.modifiers);
-            mod = ` [${Object.values(p).map((m) => m?.name || m).join(', ')}]`;
+            const p = typeof it.modifiers === 'string' ? JSON.parse(it.modifiers) : it.modifiers;
+            if (Array.isArray(p) && p.length > 0) {
+              mod = ` [${p.map((m) => m?.name ? `${m.name}: ${m.optionName}` : (m?.optionName || m?.name || m)).join(', ')}]`;
+            } else if (typeof p === 'object' && p !== null && Object.keys(p).length > 0) {
+              mod = ` [${Object.values(p).map((m) => m?.name ? `${m.name}: ${m.optionName}` : (m?.optionName || m?.name || m)).join(', ')}]`;
+            }
           } catch (e) {}
         }
         return `• *${it.quantity}x* ${name}${mod} : ${formatRupiah(it.subtotal)}`;

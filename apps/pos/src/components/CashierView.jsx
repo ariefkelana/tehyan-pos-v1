@@ -7,6 +7,8 @@ import { id as localeId } from 'date-fns/locale';
 import api from '../lib/api.js';
 import clsx from 'clsx';
 import PaymentModal from './PaymentModal.jsx';
+import PrintReceipt from './PrintReceipt.jsx';
+import { getReceiptSettings } from '../lib/receiptSettings.js';
 
 // ── Constants ──────────────────────────────────────────────────────────────
 const SOCKET_URL = 'https://tehyan-pos-v1-backend.vercel.app';
@@ -44,6 +46,99 @@ const formatRupiah = (amount) =>
     Number(amount)
   );
 
+/**
+ * Builds an authentic digital receipt text matching the physical thermal receipt
+ * for sending via WhatsApp.
+ */
+function buildWhatsAppReceiptText(order, settings = {}) {
+  const storeName = settings.storeName || 'KEDAI TEHYAN';
+  const slogan = settings.storeSlogan ? `_${settings.storeSlogan}_\n` : '';
+  const address = settings.storeAddress ? `📍 ${settings.storeAddress}\n` : '';
+  const phone = (settings.showPhone && settings.storePhone) ? `📞 Telp/WA: ${settings.storePhone}\n` : '';
+
+  const orderNum = order.orderNumber ? `#${order.orderNumber}` : '-';
+  const tableNum = order.table?.number ? `Meja ${order.table.number}` : 'Take Away';
+  const customerName = order.customerName ? `👤 *Pemesan   :* ${order.customerName}\n` : '';
+  const dateStr = order.createdAt
+    ? new Date(order.createdAt).toLocaleString('id-ID', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      })
+    : '-';
+
+  let itemsList = '';
+  if (Array.isArray(order.items) && order.items.length > 0) {
+    itemsList = order.items.map((it) => {
+      const name = it.product?.name || it.productName || 'Menu';
+      let modText = '';
+      if (it.modifiers) {
+        try {
+          const parsed = typeof it.modifiers === 'string' ? JSON.parse(it.modifiers) : it.modifiers;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            modText = `\n   ↳ _[${parsed.map(m => m.name ? `${m.name}: ${m.optionName}` : (m.optionName || m)).join(', ')}]_`;
+          } else if (typeof parsed === 'object' && parsed !== null) {
+            modText = `\n   ↳ _[${Object.values(parsed).map(m => m.name ? `${m.name}: ${m.optionName}` : (m.optionName || m)).join(', ')}]_`;
+          }
+        } catch (e) {}
+      }
+      const noteText = it.notes ? `\n   ↳ _*Catatan: ${it.notes}*_` : '';
+      return `• *${it.quantity}× ${name}* (${formatRupiah(it.subtotal)})${modText}${noteText}`;
+    }).join('\n');
+  } else {
+    itemsList = '• 1× Pesanan Menu';
+  }
+
+  const subtotal = Number(order.totalAmount || 0);
+  const payment = order.payment;
+  const payMethod = payment?.method === 'CASH' ? 'Tunai' : (payment?.method || (['PAID', 'PREPARING', 'READY', 'SERVED'].includes(order.status) ? 'Lunas' : 'Menunggu Pembayaran'));
+  const paidAmount = Number(payment?.amount || subtotal);
+  const change = Number(payment?.change || 0);
+
+  let paymentDetails = `💳 *Metode Bayar :* ${payMethod}\n💰 *TOTAL TAGIHAN:* ${formatRupiah(subtotal)}`;
+  if (payment?.method === 'CASH' && paidAmount > subtotal) {
+    paymentDetails += `\n💵 *Uang Diterima:* ${formatRupiah(paidAmount)}\n🪙 *Kembalian    :* ${formatRupiah(change)}`;
+  }
+
+  let statusSection = '';
+  if (order.status === 'READY') {
+    statusSection =
+      `\n\n✨ *KABAR GEMBIRA!* ✨\n` +
+      `Pesanan Kakak *SUDAH SELESAI DIRACIK & SIAP DIAMBIL!* 🍵\n` +
+      `Silakan meluncur ke meja kasir/bar untuk mengambil pesanan ya! 🏃💨`;
+  } else if (order.status === 'SERVED') {
+    statusSection = `\n\n🎉 *Pesanan telah disajikan.* Selamat menikmati sajian kesegaran teh kami! 🍵`;
+  } else {
+    statusSection = `\n\n⏳ _Pesanan Kakak sedang kami racik dengan penuh cinta. Kami kabari lagi di sini begitu sudah siap diambil ya!_`;
+  }
+
+  const footerThanks = settings.footerThanks || 'Terima kasih atas kunjungan Anda! 🙏';
+  const footerNote = settings.footerNote || 'Simpan struk digital ini sebagai bukti pembayaran.';
+  const footerCredit = settings.footerCredit || 'Kedai TehYan POS • Cloud System';
+
+  return (
+    `🍵 *${storeName.toUpperCase()} — STRUK RESMI* 🍵\n` +
+    slogan +
+    address +
+    phone +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+    `🧾 *No. Order :* ${orderNum}\n` +
+    `🪑 *Meja      :* ${tableNum}\n` +
+    customerName +
+    `📅 *Waktu     :* ${dateStr}\n` +
+    `👨‍💼 *Kasir     :* POS System\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+    `🛒 *RINCIAN PESANAN:*\n` +
+    `${itemsList}\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+    `${paymentDetails}\n` +
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━` +
+    statusSection +
+    `\n\n_${footerThanks}_\n` +
+    `_${footerNote}_\n` +
+    `*${footerCredit}*`
+  );
+}
+
 // ── Main Component ──────────────────────────────────────────────────────────
 export default function CashierView() {
   const [orders, setOrders] = useState([]);
@@ -53,6 +148,7 @@ export default function CashierView() {
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [paymentOrder, setPaymentOrder] = useState(null); // order to pay
+  const [reprintOrder, setReprintOrder] = useState(null); // order to print receipt
 
   
   
@@ -204,6 +300,7 @@ export default function CashierView() {
             onUpdateStatus={handleUpdateStatus}
             updatingId={updatingId}
             onOpenPayment={(order) => setPaymentOrder(order)}
+            onReprintReceipt={(order) => setReprintOrder(order)}
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-3 text-gray-400">
@@ -228,6 +325,15 @@ export default function CashierView() {
             );
             toast.success(`💳 Pembayaran pesanan ${paymentOrder.orderNumber} selesai!`);
           }}
+        />
+      )}
+
+      {/* ── Print / Re-print Thermal Receipt Modal ──────────────────────── */}
+      {reprintOrder && (
+        <PrintReceipt
+          order={reprintOrder}
+          payment={reprintOrder.payment}
+          onClose={() => setReprintOrder(null)}
         />
       )}
     </div>
@@ -276,7 +382,7 @@ function OrderCard({ order, isSelected, onClick }) {
 }
 
 // ── Order Detail ────────────────────────────────────────────────────────────
-function OrderDetail({ order, onUpdateStatus, updatingId, onOpenPayment, onClose }) {
+function OrderDetail({ order, onUpdateStatus, updatingId, onOpenPayment, onClose, onReprintReceipt }) {
   const nextStatus = NEXT_STATUS[order.status];
   const isUpdating = updatingId === order.id;
 
@@ -348,6 +454,14 @@ function OrderDetail({ order, onUpdateStatus, updatingId, onOpenPayment, onClose
         {order.customerWa && (() => {
           const cleanWa = String(order.customerWa).replace(/[^0-9]/g, '');
           const waTarget = cleanWa.startsWith('0') ? '62' + cleanWa.slice(1) : (cleanWa.startsWith('8') ? '62' + cleanWa : cleanWa);
+          const receiptSettings = getReceiptSettings();
+          const receiptText = buildWhatsAppReceiptText(order, receiptSettings);
+
+          const handleCopyReceipt = () => {
+            navigator.clipboard.writeText(receiptText);
+            toast.success('📋 Format struk resmi berhasil disalin ke clipboard!');
+          };
+
           return (
             <div className="mt-4 rounded-2xl bg-emerald-50 border border-emerald-100 p-4">
               <div className="flex items-center justify-between mb-2">
@@ -359,16 +473,27 @@ function OrderDetail({ order, onUpdateStatus, updatingId, onOpenPayment, onClose
                   Auto-Bot Aktif
                 </span>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2 mt-1">
                 <a
-                  href={`https://wa.me/${waTarget}?text=${encodeURIComponent(`Halo Kak! 👋\n\nTerima kasih sudah mampir di *Kedai TehYan* 🍵\nIni adalah e-receipt untuk pesanan Kakak (Order #${order.orderNumber}).\n\n💰 *Total Tagihan:* ${formatRupiah(order.totalAmount)}\n📌 *Status Saat Ini:* ${STATUS_LABELS[order.status]}\n\n${order.status === 'READY' ? '✨ *KABAR GEMBIRA!* ✨\nMinuman Kakak sudah siap dinikmati! Yuk, silakan meluncur ke meja kasir sekarang untuk mengambil pesanannya ya! 🏃💨' : 'Mohon ditunggu sebentar ya Kak, pesanan sedang kami proses dengan cinta. Nanti kami kabari lagi kalau sudah siap!'}`)}`}
+                  href={`https://wa.me/${waTarget}?text=${encodeURIComponent(receiptText)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-600 active:scale-95 transition-all"
+                  className="flex-1 flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-2.5 px-3 text-xs font-bold text-white shadow-sm hover:bg-emerald-600 active:scale-95 transition-all text-center"
                 >
-                  <span>💬</span> {order.status === 'READY' ? 'Kirim Ulang Info Ambil' : 'Kirim Ulang E-Receipt Manual'}
+                  <span>💬</span> {order.status === 'READY' ? 'Kirim Info Siap Ambil (Struk Lengkap)' : 'Kirim Ulang E-Receipt Manual (Format Struk)'}
                 </a>
+                <button
+                  type="button"
+                  onClick={handleCopyReceipt}
+                  title="Salin Teks Struk Lengkap"
+                  className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-white py-2 px-3 text-xs font-semibold text-emerald-700 hover:bg-emerald-100/50 active:scale-95 transition-all"
+                >
+                  <span>📋</span> Salin
+                </button>
               </div>
+              <p className="text-[10px] text-emerald-600 mt-2 flex items-center gap-1">
+                <span>ℹ️</span> Format struk resmi otomatis memuat rincian item, nomor order, meja, total, dan nama pemesan.
+              </p>
             </div>
           );
         })()}
@@ -377,6 +502,16 @@ function OrderDetail({ order, onUpdateStatus, updatingId, onOpenPayment, onClose
 
       {/* Footer / Total + Action */}
       <div className="border-t px-6 py-4">
+        {['PAID', 'PREPARING', 'READY', 'SERVED'].includes(order.status) && (
+          <button
+            type="button"
+            onClick={() => onReprintReceipt(order)}
+            className="mb-3 w-full flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-50 active:scale-95 transition-all shadow-sm"
+          >
+            <span>🖨️</span> Cetak / Simpan File Struk Fisik ({getReceiptSettings().paperSize})
+          </button>
+        )}
+
         <div className="mb-4 flex items-center justify-between">
           <span className="text-sm font-medium text-gray-500">Total</span>
           <span className="text-lg font-bold text-gray-900">
