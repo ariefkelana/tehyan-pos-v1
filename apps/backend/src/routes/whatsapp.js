@@ -8,7 +8,7 @@ const {
   setFonnteToken,
   sendWhatsApp,
 } = require('../utils/whatsapp');
-const { requireAuth, requireAdmin } = require('../middleware/auth');
+const { requireAuth, requireAdmin, requireSuperAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -16,7 +16,7 @@ const router = express.Router();
  * GET /api/whatsapp/status
  * Get the current Fonnte device connection status and token info.
  */
-router.get('/status', requireAuth, async (req, res) => {
+router.get('/status', requireAuth, requireAdmin, async (req, res) => {
   try {
     const status = await getWhatsAppStatus();
     res.json({ success: true, data: status });
@@ -27,12 +27,12 @@ router.get('/status', requireAuth, async (req, res) => {
 
 /**
  * POST /api/whatsapp/token
- * Save and verify a new Fonnte API Token.
+ * Save and verify a new Fonnte API Token (Restricted to SUPER_ADMIN only).
  */
 router.post(
   '/token',
   requireAuth,
-  requireAdmin,
+  requireSuperAdmin,
   [
     body('token').trim().notEmpty().withMessage('Token Fonnte wajib diisi.'),
   ],

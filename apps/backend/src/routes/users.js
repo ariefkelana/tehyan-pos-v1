@@ -34,12 +34,20 @@ router.post('/', requireAuth, requireAdmin, [
   body('name').trim().notEmpty().withMessage('Nama wajib diisi'),
   body('email').isEmail().withMessage('Email tidak valid'),
   body('password').isLength({ min: 6 }).withMessage('Password minimal 6 karakter'),
-  body('role').isIn(['ADMIN', 'CASHIER']).withMessage('Role tidak valid')
+  body('role').isIn(['SUPER_ADMIN', 'ADMIN', 'CASHIER']).withMessage('Role tidak valid')
 ], async (req, res) => {
   if (handleValidation(req, res)) return;
 
   try {
     const { name, email, password, role } = req.body;
+
+    // RBAC: Admin biasa hanya berhak membuat akun Kasir
+    if (req.user.role === 'ADMIN' && role !== 'CASHIER') {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin hanya berhak membuat akun Kasir (CASHIER).'
+      });
+    }
     const existing = await req.prisma.user.findUnique({ where: { email } });
     if (existing) {
       return res.status(400).json({ success: false, message: 'Email sudah terdaftar' });
@@ -64,12 +72,33 @@ router.post('/', requireAuth, requireAdmin, [
 // PATCH /api/users/:id
 router.patch('/:id', requireAuth, requireAdmin, [
   body('name').optional().trim().notEmpty(),
-  body('password').optional().isLength({ min: 6 }), body('role').optional().isIn(['ADMIN', 'CASHIER'])
+  body('password').optional().isLength({ min: 6 }), body('role').optional().isIn(['SUPER_ADMIN', 'ADMIN', 'CASHIER'])
 ], async (req, res) => {
   if (handleValidation(req, res)) return;
 
   try {
     const { name, password, role } = req.body;
+
+    const targetUser = await req.prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!targetUser) {
+      return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan' });
+    }
+
+    // RBAC: Admin biasa tidak boleh mengedit akun Super Admin
+    if (targetUser.role === 'SUPER_ADMIN' && req.user.role !== 'SUPER_ADMIN') {
+      return res.status(403).json({
+        success: false,
+        message: 'Hanya Super Admin yang berhak mengubah data Super Admin.'
+      });
+    }
+
+    // RBAC: Admin biasa tidak boleh mengubah role ke Admin atau Super Admin
+    if (req.user.role === 'ADMIN' && role && role !== 'CASHIER') {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin tidak memiliki hak mengubah role ke Admin atau Super Admin.'
+      });
+    }
     
     // Update Firebase user if name or password is provided
     const updateData = {};
@@ -106,6 +135,27 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
   try {
     if (req.params.id === req.user.id) {
       return res.status(400).json({ success: false, message: 'Tidak dapat menghapus akun Anda sendiri' });
+    }
+
+    const targetUser = await req.prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!targetUser) {
+      return res.status(404).json({ success: false, message: 'Pengguna tidak ditemukan' });
+    }
+
+    // RBAC: Akun Super Admin dilindungi permanen
+    if (targetUser.role === 'SUPER_ADMIN') {
+      return res.status(403).json({
+        success: false,
+        message: 'Akun Super Admin dilindungi dan tidak dapat dihapus.'
+      });
+    }
+
+    // RBAC: Admin biasa tidak boleh menghapus akun Admin
+    if (req.user.role === 'ADMIN' && targetUser.role === 'ADMIN') {
+      return res.status(403).json({
+        success: false,
+        message: 'Admin tidak dapat menghapus sesama akun Admin.'
+      });
     }
     await req.prisma.user.delete({
       where: { id: req.params.id }

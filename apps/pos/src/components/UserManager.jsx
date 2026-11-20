@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import api from '../lib/api.js';
+import { useAuth } from '../hooks/useAuth.jsx';
 
 export default function UserManager() {
+  const { user: currentUser } = useAuth();
+  const isSuperAdmin = currentUser?.role === 'SUPER_ADMIN';
+
   const [users, setUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -117,23 +121,42 @@ export default function UserManager() {
                   <td className="px-6 py-4 font-medium text-gray-900">{u.name}</td>
                   <td className="px-6 py-4">{u.email}</td>
                   <td className="px-6 py-4">
-                    <span className={'rounded-full px-2.5 py-1 text-xs font-semibold ' + (u.role === 'ADMIN' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700')}>
-                      {u.role}
+                    <span className={
+                      'rounded-full px-2.5 py-1 text-xs font-semibold ' +
+                      (u.role === 'SUPER_ADMIN'
+                        ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                        : u.role === 'ADMIN'
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-emerald-100 text-emerald-700')
+                    }>
+                      {u.role === 'SUPER_ADMIN' ? '👑 SUPER ADMIN' : u.role === 'ADMIN' ? '⭐ ADMIN' : '💼 CASHIER'}
                     </span>
                   </td>
                   <td className="px-6 py-4 text-right">
-                    <button
-                      onClick={() => openModal(u)}
-                      className="text-blue-500 hover:text-blue-700 font-medium mr-4"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(u.id)}
-                      className="text-red-500 hover:text-red-700 font-medium"
-                    >
-                      Hapus
-                    </button>
+                    {u.role === 'SUPER_ADMIN' && !isSuperAdmin ? (
+                      <span className="text-xs text-purple-600 font-medium italic">🔒 Akun Dilindungi</span>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => openModal(u)}
+                          className="text-blue-500 hover:text-blue-700 font-medium mr-4"
+                        >
+                          Edit
+                        </button>
+                        {u.role === 'SUPER_ADMIN' ? (
+                          <span className="text-xs text-gray-400 font-normal italic">Permanen</span>
+                        ) : !isSuperAdmin && u.role === 'ADMIN' ? (
+                          <span className="text-xs text-gray-400 font-normal italic">Terkunci</span>
+                        ) : (
+                          <button
+                            onClick={() => handleDelete(u.id)}
+                            className="text-red-500 hover:text-red-700 font-medium"
+                          >
+                            Hapus
+                          </button>
+                        )}
+                      </>
+                    )}
                   </td>
                 </tr>
               ))
@@ -196,15 +219,28 @@ export default function UserManager() {
               </div>
 
               {/* Role always editable */}
-                <div><label className="mb-1 block text-sm font-medium text-gray-700">Peran (Role)</label>
+                <div>
+                  <label className="mb-1 block text-sm font-medium text-gray-700">Peran (Role)</label>
                   <select
                     value={formData.role}
+                    disabled={!isSuperAdmin && editingUser?.role !== 'CASHIER'}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                    className="w-full rounded-lg border border-gray-300 p-2.5 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    className="w-full rounded-lg border border-gray-300 p-2.5 disabled:bg-gray-100 disabled:text-gray-500 focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   >
                     <option value="CASHIER">CASHIER (Kasir)</option>
-                    <option value="ADMIN">ADMIN (Pemilik)</option>
-                  </select></div>
+                    <option value="ADMIN" disabled={!isSuperAdmin}>
+                      ADMIN (Manajer Toko) {!isSuperAdmin ? '— Hanya Super Admin' : ''}
+                    </option>
+                    {isSuperAdmin && (
+                      <option value="SUPER_ADMIN">SUPER_ADMIN (Pemilik Sistem)</option>
+                    )}
+                  </select>
+                  {!isSuperAdmin && (
+                    <p className="text-[11px] text-gray-500 mt-1">
+                      ℹ️ Sebagai Admin, Anda hanya memiliki hak untuk mengelola akun Kasir.
+                    </p>
+                  )}
+                </div>
                               <div className="mt-4 flex justify-end gap-3">
                 <button
                   type="button"

@@ -22,6 +22,17 @@ const NAV_ITEMS = [
   { id: 'whatsapp', label: 'WhatsApp', icon: '💬' },
 ];
 
+const isTabAllowed = (tabId, role) => {
+  if (role === 'SUPER_ADMIN') return true;
+  if (role === 'ADMIN') {
+    // Admin operasional dapat mengelola kasir, menu, meja, laporan, struk, dan akun kasir
+    // WhatsApp Gateway khusus untuk Super Admin (Owner)
+    return tabId !== 'whatsapp';
+  }
+  // CASHIER: hanya kasir, meja, dan laporan dasar
+  return ['cashier', 'tables', 'reports'].includes(tabId);
+};
+
 export default function App() {
   const { isAuthenticated, isLoading, user, logout } = useAuth();
   const [activeTab, setActiveTab] = useState('cashier');
@@ -59,8 +70,8 @@ export default function App() {
         <nav className="flex-1 overflow-y-auto px-3 py-4">
           <ul className="space-y-1">
             {NAV_ITEMS.map((item) => {
-              if (user?.role === 'CASHIER' && !['cashier', 'tables', 'reports'].includes(item.id)) {
-                return null; // Hide Menu & Reports from Cashier
+              if (!isTabAllowed(item.id, user?.role)) {
+                return null;
               }
               return (
                 <li key={item.id}>
@@ -90,7 +101,15 @@ export default function App() {
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-gray-800">{user?.name ?? '—'}</p>
-              <p className="text-[10px] text-mural-red uppercase font-bold">{user?.role ?? ''}</p>
+              <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-bold uppercase mt-0.5 ${
+                user?.role === 'SUPER_ADMIN'
+                  ? 'bg-purple-100 text-purple-700 border border-purple-200'
+                  : user?.role === 'ADMIN'
+                  ? 'bg-amber-100 text-amber-700'
+                  : 'bg-emerald-100 text-emerald-700'
+              }`}>
+                {user?.role === 'SUPER_ADMIN' ? '👑 Super Admin' : user?.role === 'ADMIN' ? '⭐ Admin' : '💼 Kasir'}
+              </span>
             </div>
           </div>
           <button
@@ -151,7 +170,7 @@ export default function App() {
       <nav className="md:hidden absolute bottom-0 w-full bg-wall-texture border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.05)] z-50 pb-[env(safe-area-inset-bottom)]">
         <ul className="flex justify-around items-center p-2">
           {NAV_ITEMS.map((item) => {
-            if (user?.role === 'CASHIER' && !['cashier', 'tables', 'reports'].includes(item.id)) return null;
+            if (!isTabAllowed(item.id, user?.role)) return null;
             const isActive = activeTab === item.id;
             return (
               <li key={item.id} className="flex-1">

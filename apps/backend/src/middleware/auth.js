@@ -28,14 +28,25 @@ const requireAuth = async (req, res, next) => {
 };
 
 /**
- * Middleware ?" requires user to have ADMIN role.
+ * Middleware — requires user to have ADMIN or SUPER_ADMIN role.
  * Must be used AFTER requireAuth.
  */
 const requireAdmin = (req, res, next) => {
-  if (req.user?.role !== 'ADMIN') {
-    return res.status(403).json({ success: false, message: 'Hanya Admin yang dapat mengakses fitur ini.' });
+  if (!['ADMIN', 'SUPER_ADMIN'].includes(req.user?.role)) {
+    return res.status(403).json({ success: false, message: 'Hanya Admin atau Super Admin yang dapat mengakses fitur ini.' });
   }
   next();
 };
 
-module.exports = { requireAuth, requireAdmin };
+/**
+ * Middleware — requires user to have SUPER_ADMIN role.
+ * Must be used AFTER requireAuth.
+ */
+const requireSuperAdmin = (req, res, next) => {
+  if (req.user?.role !== 'SUPER_ADMIN') {
+    return res.status(403).json({ success: false, message: 'Akses khusus Super Admin.' });
+  }
+  next();
+};
+
+module.exports = { requireAuth, requireAdmin, requireSuperAdmin };
