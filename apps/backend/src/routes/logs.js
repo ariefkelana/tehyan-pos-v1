@@ -1,5 +1,4 @@
 const express = require('express');
-const prisma = require('../db');
 const { requireAuth, requireSuperAdmin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -24,7 +23,7 @@ router.get('/', requireAuth, requireSuperAdmin, async (req, res, next) => {
       ];
     }
 
-    const logs = await prisma.auditLog.findMany({
+    const logs = await req.prisma.auditLog.findMany({
       where,
       orderBy: { createdAt: 'desc' },
       take,
