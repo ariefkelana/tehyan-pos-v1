@@ -6,6 +6,7 @@ const express = require('express');
 const { body, param, query, validationResult } = require('express-validator');
 const { v4: uuidv4 } = require('uuid');
 const { sendWhatsApp, buildOrderReceiptMessage, buildOrderReadyMessage } = require('../utils/whatsapp');
+const { recordAuditLog } = require('../utils/auditLog');
 
 const router = express.Router();
 const { requireAuth, requireAdmin } = require('../middleware/auth');
@@ -145,6 +146,13 @@ router.post(
         },
       });
 
+      await recordAuditLog({
+        user: req.user,
+        action: 'CREATE_MENU',
+        target: product.name,
+        details: `Menambahkan menu "${product.name}" (Rp ${Number(product.price).toLocaleString('id-ID')})`,
+      });
+
       res.status(201).json({ success: true, data: product });
     } catch (error) {
       console.error('[POST /products]', error);
@@ -217,6 +225,13 @@ router.patch(
             modifiers: { include: { options: true } }
           },
         });
+      });
+
+      await recordAuditLog({
+        user: req.user,
+        action: 'UPDATE_MENU',
+        target: product.name,
+        details: `Memperbarui menu "${product.name}" (Rp ${Number(product.price).toLocaleString('id-ID')})`,
       });
 
       res.json({ success: true, data: product });
@@ -583,6 +598,15 @@ router.patch(
       if (status === 'READY' && order.customerWa) {
         const msg = buildOrderReadyMessage(order);
         await sendWhatsApp(order.customerWa, msg);
+      }
+
+      if (status === 'CANCELLED') {
+        await recordAuditLog({
+          user: req.user,
+          action: 'CANCEL_ORDER',
+          target: order.orderNumber,
+          details: `Membatalkan pesanan ${order.orderNumber} (Total: Rp ${Number(order.totalAmount).toLocaleString('id-ID')})`,
+        });
       }
 
       res.json({ success: true, data: order });

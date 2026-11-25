@@ -8,6 +8,7 @@ import ReportsDashboard from './components/ReportsDashboard.jsx';
 import UserManager from './components/UserManager.jsx';
 import ReceiptSettings from './components/ReceiptSettings.jsx';
 import WhatsAppSettings from './components/WhatsAppSettings.jsx';
+import AuditLogViewer from './components/AuditLogViewer.jsx';
 import LoginPage from './components/LoginPage.jsx';
 import BackgroundMural from './components/BackgroundMural.jsx';
 import { useAuth } from './hooks/useAuth.jsx';
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { id: 'users', label: 'Akun', icon: '👥' },
   { id: 'receipt', label: 'Struk', icon: '🖨️' },
   { id: 'whatsapp', label: 'WhatsApp', icon: '💬' },
+  { id: 'logs', label: 'Log Sistem', icon: '🛡️' },
 ];
 
 const isTabAllowed = (tabId, role) => {
@@ -27,7 +29,7 @@ const isTabAllowed = (tabId, role) => {
   if (role === 'ADMIN') {
     // Admin operasional dapat mengelola kasir, menu, meja, laporan, struk, dan akun kasir
     // WhatsApp Gateway khusus untuk Super Admin (Owner)
-    return tabId !== 'whatsapp';
+    return tabId !== 'whatsapp' && tabId !== 'logs';
   }
   // CASHIER: hanya kasir, meja, dan laporan dasar
   return ['cashier', 'tables', 'reports'].includes(tabId);
@@ -164,6 +166,7 @@ export default function App() {
           {activeTab === 'users' && <UserManager />}
           {activeTab === 'receipt' && <ReceiptSettings />}
           {activeTab === 'whatsapp' && <WhatsAppSettings />}
+          {activeTab === 'logs' && <AuditLogViewer />}
         </div>
       </main>
       {/* Bottom Navigation for Mobile */}

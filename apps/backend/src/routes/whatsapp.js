@@ -8,6 +8,7 @@ const {
   setFonnteToken,
   sendWhatsApp,
 } = require('../utils/whatsapp');
+const { recordAuditLog } = require('../utils/auditLog');
 const { requireAuth, requireAdmin, requireSuperAdmin } = require('../middleware/auth');
 
 const router = express.Router();
@@ -54,6 +55,13 @@ router.post(
         data: status,
       });
     }
+
+    await recordAuditLog({
+      user: req.user,
+      action: 'UPDATE_WHATSAPP_TOKEN',
+      target: 'Fonnte Gateway',
+      details: `Memperbarui & memverifikasi token Fonnte WhatsApp Gateway (status: ${status.status})`,
+    });
 
     res.json({
       success: true,

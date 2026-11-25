@@ -70,6 +70,7 @@ const authRouter = require('./routes/auth');
 const categoryRouter = require('./routes/categories');
 const qrRouter = require('./routes/qr');
 const whatsappRouter = require('./routes/whatsapp');
+const logsRouter = require('./routes/logs');
 
 // Rate limiter — max 120 req/min per IP on API routes
 const rateLimit = require('express-rate-limit');
@@ -89,6 +90,7 @@ app.use('/api', apiRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/whatsapp', whatsappRouter);
+app.use('/api/logs', logsRouter);
 
 // ─── Health Check ───────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {

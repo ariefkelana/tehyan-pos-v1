@@ -4,6 +4,7 @@ const express = require('express');
 const { body, validationResult } = require('express-validator');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const admin = require('../lib/firebase');
+const { recordAuditLog } = require('../utils/auditLog');
 
 const router = express.Router();
 
@@ -56,6 +57,13 @@ router.post('/', requireAuth, requireAdmin, [
     const userRecord = await admin.auth().createUser({ email, password, displayName: name });
     const user = await req.prisma.user.create({
       data: { id: userRecord.uid, name, email, role }
+    });
+
+    await recordAuditLog({
+      user: req.user,
+      action: 'CREATE_USER',
+      target: email,
+      details: `Membuat akun baru "${name}" (${email}) dengan role ${role}`,
     });
 
     res.status(201).json({ success: true, data: { id: user.id, name, email, role } });
@@ -123,6 +131,13 @@ router.patch('/:id', requireAuth, requireAdmin, [
       user = await req.prisma.user.findUnique({ where: { id: req.params.id } });
     }
     
+    await recordAuditLog({
+      user: req.user,
+      action: 'UPDATE_USER',
+      target: user.email,
+      details: `Memperbarui akun "${user.name}" (${user.email}), role saat ini: ${user.role}`,
+    });
+
     res.json({ success: true, data: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
     console.error(error);
@@ -161,6 +176,14 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
       where: { id: req.params.id }
     });
     await admin.auth().deleteUser(req.params.id);
+
+    await recordAuditLog({
+      user: req.user,
+      action: 'DELETE_USER',
+      target: targetUser.email,
+      details: `Menghapus akun "${targetUser.name}" (${targetUser.email}, role: ${targetUser.role})`,
+    });
+
     res.json({ success: true, message: 'Akun berhasil dihapus' });
   } catch (error) {
     console.error(error);

@@ -165,3 +165,18 @@ enum PaymentStatus {
   PAID
   REFUNDED
 }
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  userName  String
+  userRole  String
+  action    String
+  target    String?
+  details   String?  @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
