@@ -41,8 +41,3 @@ serviceAccountKey.json
 apps/backend/serviceAccountKey.json
 whatsapp_session/
 apps/backend/whatsapp_session/
-
-# Docs generator scratch dumps
-docs/4_Skrip_Generator_dan_Patch/python_generators/*.json
-docs/4_Skrip_Generator_dan_Patch/python_generators/*.html
-docs/4_Skrip_Generator_dan_Patch/python_generators/*.txt
