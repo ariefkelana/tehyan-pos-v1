@@ -30,7 +30,7 @@ export default function TableMenuClient({ table, products, categories }) {
     }
   }, [categories, activeCategoryId]);
 
-  // ── Cart helpers ──────────────────────────────────────────────────────────
+  // Cart helpers
   const generateCartKey = (productId, selectedMods = []) => {
     if (selectedMods.length === 0) return String(productId);
     const modString = selectedMods
@@ -87,7 +87,7 @@ export default function TableMenuClient({ table, products, categories }) {
     0
   );
 
-  // ── Filtered products ─────────────────────────────────────────────────────
+  // Filtered products
   const filteredProducts = useMemo(() => {
     return products.filter((p) => {
       const matchCategory =
@@ -118,7 +118,7 @@ export default function TableMenuClient({ table, products, categories }) {
 
   return (
     <div className="bg-slate-50 min-h-screen pb-24">
-      {/* ── Hero Header ──────────────────────────────────────────────────── */}
+      {/* Hero Header */}
       <div className="relative w-full h-44 bg-zinc-900 rounded-b-[2.5rem] overflow-hidden shadow-xl">
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
         <div className="absolute inset-0 flex items-center justify-center opacity-30 text-9xl">🍵</div>
@@ -136,13 +136,13 @@ export default function TableMenuClient({ table, products, categories }) {
         </div>
       </div>
 
-      {/* ── Order Status Banner ───────────────────────────────────────────── */}
+      {/* Order Status Banner */}
       <OrderStatusBanner
         tableId={table.id}
         latestOrderNumber={latestOrderNumber}
       />
 
-      {/* ── Search ───────────────────────────────────────────────────────── */}
+      {/* Search */}
       <div className="px-5 py-4">
         <div className="relative">
           <input
@@ -156,7 +156,7 @@ export default function TableMenuClient({ table, products, categories }) {
         </div>
       </div>
 
-      {/* ── Category Tabs ─────────────────────────────────────────────────── */}
+      {/* Category Tabs */}
       <div className="sticky top-[5.5rem] z-30 overflow-x-auto px-5 py-2 no-scrollbar bg-slate-50/90 backdrop-blur-md">
         <div className="flex gap-2">
           <CategoryChip
@@ -175,7 +175,7 @@ export default function TableMenuClient({ table, products, categories }) {
         </div>
       </div>
 
-      {/* ── Product List ──────────────────────────────────────────────────── */}
+      {/* Product List */}
       <div className="px-5 py-6 space-y-8">
         {filteredProducts.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-gray-400">
@@ -215,7 +215,7 @@ export default function TableMenuClient({ table, products, categories }) {
         )}
       </div>
 
-      {/* ── Floating Cart Button ──────────────────────────────────────────── */}
+      {/* Floating Cart Button */}
       {cartCount > 0 && (
         <div className="fixed bottom-6 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 px-5">
           <button
@@ -233,7 +233,7 @@ export default function TableMenuClient({ table, products, categories }) {
         </div>
       )}
 
-      {/* ── Checkout Modal ─────────────────────────────────────────────────── */}
+      {/* Checkout Modal */}
       {isCheckoutOpen && (
         <CheckoutModal
           cart={cart}
@@ -260,7 +260,7 @@ export default function TableMenuClient({ table, products, categories }) {
         />
       )}
 
-      {/* ── Modifiers Modal ────────────────────────────────────────────────── */}
+      {/* Modifiers Modal */}
       {activeProductForMods && (
         <ProductModifierModal
           product={activeProductForMods}
@@ -275,7 +275,7 @@ export default function TableMenuClient({ table, products, categories }) {
   );
 }
 
-// ── Category Chip ──────────────────────────────────────────────────────────
+// Category Chip
 function CategoryChip({ label, isActive, onClick }) {
   return (
     <button
@@ -292,7 +292,7 @@ function CategoryChip({ label, isActive, onClick }) {
   );
 }
 
-// ── Product Card (Horizontal Sleek List) ──────────────────────────────────
+// Product Card (Horizontal Sleek List)
 function ProductCard({ product, quantity, onAdd, onRemove }) {
   return (
     <div className="relative flex overflow-hidden rounded-[1.5rem] bg-white p-3 shadow-[0_2px_15px_rgba(0,0,0,0.03)] border border-gray-100/50">

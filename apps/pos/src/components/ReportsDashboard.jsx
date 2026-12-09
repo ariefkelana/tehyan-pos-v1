@@ -43,7 +43,7 @@ export default function ReportsDashboard() {
     fetchOrders();
   }, [fetchOrders]);
 
-  // ── Filter orders by date range ─────────────────────────────────────────
+  // Filter orders by date range
   const filteredOrders = orders.filter((o) => {
     const orderDate = o.createdAt?.slice(0, 10);
     return orderDate >= dateFrom && orderDate <= dateTo;
@@ -54,7 +54,7 @@ export default function ReportsDashboard() {
   const totalRevenue = paidOrders.reduce((acc, o) => acc + Number(o.totalAmount), 0);
   const avgOrderValue = paidOrders.length > 0 ? totalRevenue / paidOrders.length : 0;
 
-  // ── Group revenue by day ─────────────────────────────────────────────────
+  // Group revenue by day
   const revenueByDay = paidOrders.reduce((acc, o) => {
     const day = o.createdAt?.slice(0, 10) ?? '';
     acc[day] = (acc[day] ?? 0) + Number(o.totalAmount);
@@ -64,7 +64,7 @@ export default function ReportsDashboard() {
   const dayLabels = Object.keys(revenueByDay).sort();
   const maxRevenue = Math.max(...Object.values(revenueByDay), 1);
 
-  // ── Top products ─────────────────────────────────────────────────────────
+  // Top products
   const productSales = {};
   paidOrders.forEach((order) => {
     (order.items ?? []).forEach((item) => {
@@ -79,7 +79,7 @@ export default function ReportsDashboard() {
     .sort(([, a], [, b]) => b.revenue - a.revenue)
     .slice(0, 8);
 
-  // ── Payment method breakdown ─────────────────────────────────────────────
+  // Payment method breakdown
   const paymentMethods = {};
   paidOrders.forEach((o) => {
     const method = o.payment?.method ?? 'UNKNOWN';

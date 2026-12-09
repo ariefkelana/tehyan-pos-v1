@@ -85,7 +85,7 @@ router.post('/webhook', express.json(), async (req, res) => {
       req.io.to('cashier-room').emit('order:updated', { id: internalOrderId, status: 'PAID' });
       if (order?.tableId) req.io.to('table-' + order.tableId).emit('order:paid', { id: internalOrderId });
 
-      // ── Kirim E-Receipt Otomatis via Fonnte WhatsApp ke Pelanggan ──
+      // Kirim E-Receipt Otomatis via Fonnte WhatsApp ke Pelanggan
       if (order && order.customerWa) {
         try {
           const receipt = buildOrderReceiptMessage(order, payment);

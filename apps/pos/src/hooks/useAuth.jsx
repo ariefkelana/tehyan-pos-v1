@@ -3,7 +3,7 @@ import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebas
 import { auth } from '../lib/firebase';
 import api from '../lib/api.js';
 
-// ── Context ──────────────────────────────────────────────────────────────────
+// Context
 export const AuthContext = createContext(null);
 
 export function useAuth() {
@@ -12,7 +12,7 @@ export function useAuth() {
   return ctx;
 }
 
-// ── Provider ──────────────────────────────────────────────────────────────────
+// Provider
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);

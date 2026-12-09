@@ -10,7 +10,7 @@ import PaymentModal from './PaymentModal.jsx';
 import PrintReceipt from './PrintReceipt.jsx';
 import { getReceiptSettings } from '../lib/receiptSettings.js';
 
-// ── Constants ──────────────────────────────────────────────────────────────
+// Constants
 const SOCKET_URL = 'https://tehyan-pos-v1-backend.vercel.app';
 
 
@@ -139,7 +139,7 @@ function buildWhatsAppReceiptText(order, settings = {}) {
   );
 }
 
-// ── Main Component ──────────────────────────────────────────────────────────
+// Main Component
 export default function CashierView() {
   const [orders, setOrders] = useState([]);
   
@@ -152,7 +152,7 @@ export default function CashierView() {
 
   
   
-  // ── Fetch existing orders on mount ────────────────────────────────────────
+  // Fetch existing orders on mount
   const fetchOrders = useCallback(async (isPolling = false) => {
     try {
       if (!isPolling) setIsLoading(true);
@@ -172,20 +172,20 @@ export default function CashierView() {
     fetchOrders();
   }, [fetchOrders]);
 
-  // ── Socket.io Connection ──────────────────────────────────────────────────
+  // Socket.io Connection
   // Vercel Serverless REST Polling for New Orders
   useEffect(() => {
     let interval = setInterval(() => {
       fetchOrders(true);
     }, 10000);
 
-    // ── New order from customer ─────────────────────────────────────────────
+    // New order from customer
     return () => {
       clearInterval(interval);
     };
   }, [fetchOrders]);
 
-  // ── Update Order Status ───────────────────────────────────────────────────
+  // Update Order Status
   const handleUpdateStatus = async (orderId, newStatus) => {
     setUpdatingId(orderId);
     try {
@@ -204,7 +204,7 @@ export default function CashierView() {
     }
   };
 
-  // ── Derived / Filtered orders ─────────────────────────────────────────────
+  // Derived / Filtered orders
   const filteredOrders = orders.filter((o) => {
     if (filterStatus === 'ACTIVE') return !['SERVED', 'CANCELLED'].includes(o.status);
     return o.status === filterStatus;
@@ -212,12 +212,12 @@ export default function CashierView() {
 
   const pendingCount = orders.filter((o) => o.status === 'PENDING').length;
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // Render
   return (
     <div className="flex h-full gap-4">
       
 
-      {/* ── Order List Panel ──────────────────────────────────────────────── */}
+      {/* Order List Panel */}
       <section className={`flex w-full md:w-96 flex-shrink-0 flex-col rounded-3xl md:rounded-[2rem] bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden ${selectedOrder ? "hidden md:flex" : "flex"}`}>
         {/* Header */}
         <div className="flex items-center justify-between border-b border-gray-100 px-6 py-5">
@@ -291,7 +291,7 @@ export default function CashierView() {
         </ul>
       </section>
 
-      {/* ── Detail Panel ─────────────────────────────────────────────────── */}
+      {/* Detail Panel */}
       <section className={`flex-1 flex-col rounded-3xl md:rounded-[2rem] bg-white border border-gray-100 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden ${selectedOrder ? "flex" : "hidden md:flex"}`}>
         {selectedOrder ? (
           <OrderDetail
@@ -310,7 +310,7 @@ export default function CashierView() {
         )}
       </section>
 
-      {/* ── Payment Modal ─────────────────────────────────────────────────── */}
+      {/* Payment Modal */}
       {paymentOrder && (
         <PaymentModal
           order={paymentOrder}
@@ -328,7 +328,7 @@ export default function CashierView() {
         />
       )}
 
-      {/* ── Print / Re-print Thermal Receipt Modal ──────────────────────── */}
+      {/* Print / Re-print Thermal Receipt Modal */}
       {reprintOrder && (
         <PrintReceipt
           order={reprintOrder}
@@ -340,7 +340,7 @@ export default function CashierView() {
   );
 }
 
-// ── Order Card ──────────────────────────────────────────────────────────────
+// Order Card
 function OrderCard({ order, isSelected, onClick }) {
   const timeAgo = formatDistanceToNow(new Date(order.createdAt), {
     addSuffix: true,
@@ -381,7 +381,7 @@ function OrderCard({ order, isSelected, onClick }) {
   );
 }
 
-// ── Order Detail ────────────────────────────────────────────────────────────
+// Order Detail
 function OrderDetail({ order, onUpdateStatus, updatingId, onOpenPayment, onClose, onReprintReceipt }) {
   const nextStatus = NEXT_STATUS[order.status];
   const isUpdating = updatingId === order.id;

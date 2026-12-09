@@ -49,14 +49,14 @@ export default function MenuManager() {
   const [deleteConfirm, setDeleteConfirm] = useState(null); // product id to confirm delete
   const [showCategories, setShowCategories] = useState(false);
 
-  // ── Filtered list ────────────────────────────────────────────────────────
+  // Filtered list
   const filtered = products.filter((p) => {
     const matchCat = filterCat === 'all' || p.categoryId === Number(filterCat);
     const matchSearch = p.name.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   });
 
-  // ── Open modal ───────────────────────────────────────────────────────────
+  // Open modal
   const openCreate = () => {
     setEditingProduct(null);
     setForm(EMPTY_FORM);
@@ -87,7 +87,7 @@ export default function MenuManager() {
     setModalOpen(true);
   };
 
-  // ── Submit form ──────────────────────────────────────────────────────────
+  // Submit form
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price || !form.categoryId) {
@@ -130,7 +130,7 @@ export default function MenuManager() {
     }
   };
 
-  // ── Delete ────────────────────────────────────────────────────────────────
+  // Delete
   const handleDelete = async (id) => {
     try {
       await deleteProduct(id);
@@ -140,7 +140,7 @@ export default function MenuManager() {
     }
   };
 
-  // ── Render ────────────────────────────────────────────────────────────────
+  // Render
   return (
     <div className="space-y-4">
       {/* Toolbar */}
@@ -307,7 +307,7 @@ export default function MenuManager() {
         </table>
       </div>
 
-      {/* ── Product Form Modal ─────────────────────────────────────────────── */}
+      {/* Product Form Modal */}
       {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
@@ -487,7 +487,7 @@ export default function MenuManager() {
         </div>
       )}
 
-      {/* ── Delete Confirmation Modal ──────────────────────────────────────── */}
+      {/* Delete Confirmation Modal */}
       {deleteConfirm !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl text-center">

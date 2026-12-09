@@ -1,6 +1,6 @@
 # 📚 Dokumentasi, Laporan, & Aset Proyek Kedai TehYan
 
-Folder ini berisi seluruh dokumen akademik, berkas presentasi, aset visual, hasil pengujian, serta skrip generator dan arsip penambal (*patch*) dari proyek Kedai TehYan POS & Self-Ordering System.
+Folder ini berisi seluruh dokumen akademik, berkas presentasi, aset visual, dan hasil pengujian dari proyek Kedai TehYan POS & Self-Ordering System.
 
 ---
 
@@ -33,11 +33,3 @@ Berisi berkas pengujian kualitas perangkat lunak (*Software Quality Assurance*) 
 * **`Test_Case_TehYan.csv` & `_ID.csv`**: Tabel skenario pengujian fungsional (*test cases*).
 * **`Laporan_Error_TehYan.csv` & `_ID.csv`**: Tabel rekapitulasi temuan error dan perbaikannya.
 * **`TehYan_POS_Collection.json`**: Postman API Collection untuk menguji seluruh endpoint backend.
-
----
-
-### 4. `4_Skrip_Generator_dan_Patch/`
-Berisi skrip-skrip internal yang digunakan selama proses pengembangan dan pembuatan dokumen:
-* **`python_generators/`**: Skrip Python pembuat dokumen Word/PPT (`python-docx`, `python-pptx`, `matplotlib`), parser template Canva, dan file dump JSON.
-* **`patch_scripts/`**: Kumpulan skrip penambal JavaScript (`patch_*.js`, `fix_*.js`) dari tahap perbaikan kode historis.
-* **`backend_test_scripts/`**: Skrip pengujian mandiri database TiDB dan simulasi order backend.

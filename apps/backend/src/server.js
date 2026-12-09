@@ -12,17 +12,17 @@ const morgan = require('morgan');
 const { PrismaClient } = require('@prisma/client');
 const { prismaErrorHandler, globalErrorHandler } = require('./middleware/errorHandler');
 
-// ─── Prisma Singleton ───────────────────────────────────────────────────────
+// Prisma Singleton
 const prisma = new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['query', 'warn', 'error'] : ['error'],
 });
 
-// ─── Express App ────────────────────────────────────────────────────────────
+// Express App
 const app = express();
 app.set('trust proxy', 1);
 const httpServer = http.createServer(app);
 
-// ─── CORS Configuration ─────────────────────────────────────────────────────
+// CORS Configuration
 const allowedOrigins = ['*'];
 
 const corsOptions = {
@@ -39,7 +39,7 @@ const corsOptions = {
   credentials: true,
 };
 
-// ─── Socket.io Server ───────────────────────────────────────────────────────
+// Socket.io Server
 const io = new Server(httpServer, {
   cors: corsOptions,
   connectionStateRecovery: {
@@ -48,7 +48,7 @@ const io = new Server(httpServer, {
   },
 });
 
-// ─── Middleware ─────────────────────────────────────────────────────────────
+// Middleware
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors(corsOptions));
 app.use(morgan(process.env.NODE_ENV === 'development' ? 'dev' : 'combined'));
@@ -62,7 +62,7 @@ app.use((req, _res, next) => {
   next();
 });
 
-// ─── Routes ─────────────────────────────────────────────────────────────────
+// Routes
 const apiRouter = require('./routes/api');
 const usersRouter = require('./routes/users');
 const paymentsRouter = require('./routes/payments');
@@ -92,7 +92,7 @@ app.use('/api/payments', paymentsRouter);
 app.use('/api/whatsapp', whatsappRouter);
 app.use('/api/logs', logsRouter);
 
-// ─── Health Check ───────────────────────────────────────────────────────────
+// Health Check
 app.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
@@ -101,16 +101,16 @@ app.get('/health', (_req, res) => {
   });
 });
 
-// ─── 404 Handler ────────────────────────────────────────────────────────────
+// 404 Handler
 app.use((req, res) => {
   res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found.` });
 });
 
-// ─── Error Handlers (order matters) ─────────────────────────────────────────
+// Error Handlers (order matters)
 app.use(prismaErrorHandler);
 app.use(globalErrorHandler);
 
-// ─── Socket.io Event Handlers ───────────────────────────────────────────────
+// Socket.io Event Handlers
 io.on('connection', (socket) => {
   console.log(`[Socket.io] Client connected: ${socket.id}`);
 
@@ -132,7 +132,7 @@ io.on('connection', (socket) => {
   });
 });
 
-// ─── Graceful Shutdown ───────────────────────────────────────────────────────
+// Graceful Shutdown
 const shutdown = async (signal) => {
   console.log(`\n[Server] ${signal} received. Shutting down gracefully…`);
   await prisma.$disconnect();
@@ -147,7 +147,7 @@ const shutdown = async (signal) => {
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
-// ─── Start ───────────────────────────────────────────────────────────────────
+// Start
 const PORT = parseInt(process.env.PORT || '5000', 10);
 
 const start = async () => {

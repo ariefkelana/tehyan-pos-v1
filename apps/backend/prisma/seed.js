@@ -9,7 +9,7 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Seeding database…');
 
-  // ── Default Users ──────────────────────────────────────────────────────
+  // Default Users
   const [adminPass, cashierPass] = await Promise.all([
     bcrypt.hash('admin123', 12),
     bcrypt.hash('kasir123', 12),

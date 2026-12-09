@@ -15,7 +15,7 @@ export default function CategoryManager({ categories, onRefresh }) {
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
 
-  // ── Create ────────────────────────────────────────────────────────────────
+  // Create
   const handleCreate = async (e) => {
     e.preventDefault();
     if (!newName.trim()) return;
@@ -32,7 +32,7 @@ export default function CategoryManager({ categories, onRefresh }) {
     }
   };
 
-  // ── Update ────────────────────────────────────────────────────────────────
+  // Update
   const handleUpdate = async (id) => {
     if (!editName.trim()) return;
     setSubmitting(true);
@@ -48,7 +48,7 @@ export default function CategoryManager({ categories, onRefresh }) {
     }
   };
 
-  // ── Delete ────────────────────────────────────────────────────────────────
+  // Delete
   const handleDelete = async (id) => {
     setDeletingId(id);
     try {

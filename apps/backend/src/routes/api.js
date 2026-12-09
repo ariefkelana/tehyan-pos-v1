@@ -11,7 +11,7 @@ const { recordAuditLog } = require('../utils/auditLog');
 const router = express.Router();
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 
-// ─── Helper ──────────────────────────────────────────────────────────────────
+// Helper
 /**
  * Extracts validation errors and sends a 422 response if any exist.
  * @returns {boolean} true if there were errors (response already sent)
@@ -25,9 +25,7 @@ function handleValidationErrors(req, res) {
   return false;
 }
 
-// ════════════════════════════════════════════════════════════════════════════
 // PRODUCTS / MENU
-// ════════════════════════════════════════════════════════════════════════════
 
 /**
  * GET /api/products
@@ -262,9 +260,7 @@ router.delete('/products/:id', requireAuth, requireAdmin, [param('id').isInt()],
   }
 });
 
-// ════════════════════════════════════════════════════════════════════════════
 // CATEGORIES
-// ════════════════════════════════════════════════════════════════════════════
 
 router.get('/categories', async (req, res) => {
   try {
@@ -277,9 +273,7 @@ router.get('/categories', async (req, res) => {
   }
 });
 
-// ════════════════════════════════════════════════════════════════════════════
 // TABLES
-// ════════════════════════════════════════════════════════════════════════════
 
 router.get('/tables', requireAuth, async (req, res) => {
   try {
@@ -333,9 +327,7 @@ router.patch(
   }
 );
 
-// ════════════════════════════════════════════════════════════════════════════
 // ORDERS
-// ════════════════════════════════════════════════════════════════════════════
 
 /**
  * POST /api/orders
@@ -468,7 +460,7 @@ router.post(
 
         return newOrder; }, { maxWait: 10000, timeout: 20000 });
 
-      // ── Emit real-time event to cashier room ──────────────────────────────
+      // Emit real-time event to cashier room
       req.io.to('cashier-room').emit('new-order', {
         orderId: order.id,
         orderNumber: order.orderNumber,
@@ -619,9 +611,7 @@ router.patch(
   }
 );
 
-// ════════════════════════════════════════════════════════════════════════════
 // PAYMENTS
-// ════════════════════════════════════════════════════════════════════════════
 
 /**
  * POST /api/payments

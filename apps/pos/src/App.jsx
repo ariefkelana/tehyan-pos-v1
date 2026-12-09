@@ -57,7 +57,7 @@ export default function App() {
   return (
     <div className="flex h-dvh overflow-hidden relative bg-transparent z-0">
       <BackgroundMural opacity="opacity-15" />
-      {/* ── Sidebar ─────────────────────────────────────────────── */}
+      {/* Sidebar */}
       <aside className="hidden md:flex w-56 flex-col bg-wall-texture border-r border-gray-200 shadow-xl z-20">
         {/* Brand */}
         <div className="flex items-center justify-center p-5 border-b border-gray-200 bg-wall">
@@ -123,7 +123,7 @@ export default function App() {
         </div>
       </aside>
 
-      {/* ── Main Content ─────────────────────────────────────────── */}
+      {/* Main Content */}
       <main className="flex flex-1 flex-col overflow-hidden pb-20 md:pb-0 relative">
         {/* Topbar */}
         <header className="flex items-center justify-between border-b bg-white px-4 md:px-6 py-3 md:py-4 shadow-sm z-10 relative">
