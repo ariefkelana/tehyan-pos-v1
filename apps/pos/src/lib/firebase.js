@@ -3,7 +3,7 @@ import { getFirestore } from "firebase/firestore";
 import { getAuth } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBJWcsBpWWY0MrxTpG0kNoiOC5L40nltxM",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "tehyan-depok.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "tehyan-depok",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "tehyan-depok.firebasestorage.app",
