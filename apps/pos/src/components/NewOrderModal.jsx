@@ -236,7 +236,7 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-2 sm:p-4">
       <div className="relative flex flex-col lg:flex-row w-full max-w-5xl max-h-[92vh] rounded-3xl bg-white shadow-2xl overflow-hidden">
         {/* Left: Menu Catalog */}
-        <div className="flex-1 flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-gray-100">
+        <div className="flex-1 min-w-0 flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-gray-100">
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
             <div>
               <h2 className="text-lg font-black text-zinc-900">Buat Pesanan Kasir</h2>
@@ -336,7 +336,7 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
         </div>
 
         {/* Right: Cart & Customer Info */}
-        <div className="w-full lg:w-96 flex flex-col bg-slate-50/60 min-h-0 max-h-[48vh] lg:max-h-full">
+        <div className="w-full lg:w-96 flex-shrink-0 flex flex-col bg-slate-50/60 min-h-0 max-h-[48vh] lg:max-h-full">
           <div className="hidden lg:flex items-center justify-between px-5 py-4 border-b border-gray-200 bg-white">
             <h3 className="font-black text-zinc-900 text-base">Ringkasan Pesanan</h3>
             <button
