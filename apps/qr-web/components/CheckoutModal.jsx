@@ -22,6 +22,7 @@ export default function CheckoutModal({
   onAddItem,
 }) {
   const [notes, setNotes] = useState('');
+  const [orderType, setOrderType] = useState('DINE_IN');
   const [customerName, setCustomerName] = useState('');
   const [waNumber, setWaNumber] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,7 +88,8 @@ export default function CheckoutModal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          tableId: table.id,
+          orderType,
+          tableId: orderType === 'DINE_IN' ? table.id : null,
           customerName: customerName.trim(),
           customerWa: waNumber,
           notes,
@@ -236,6 +238,34 @@ export default function CheckoutModal({
               </div>
             </div>
           ))}
+
+          <div className="pt-2">
+            <label className="mb-2 block text-xs font-bold text-gray-500 uppercase tracking-wider">Tipe Layanan</label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setOrderType('DINE_IN')}
+                className={`rounded-2xl py-2.5 px-3 text-xs font-bold border transition-all ${
+                  orderType === 'DINE_IN'
+                    ? 'bg-zinc-900 text-white border-zinc-900 shadow-sm'
+                    : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                }`}
+              >
+                🍽️ Makan di Tempat (Meja {table.number})
+              </button>
+              <button
+                type="button"
+                onClick={() => setOrderType('TAKE_AWAY')}
+                className={`rounded-2xl py-2.5 px-3 text-xs font-bold border transition-all ${
+                  orderType === 'TAKE_AWAY'
+                    ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                    : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+                }`}
+              >
+                🛍️ Bawa Pulang (Take Away)
+              </button>
+            </div>
+          </div>
 
           <div className="pt-2">
             <label className="mb-2 block text-xs font-bold text-gray-500 uppercase tracking-wider">Catatan Khusus (Opsional)</label>

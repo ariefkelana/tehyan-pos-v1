@@ -320,7 +320,7 @@ export default function ReportsDashboard() {
               {paidOrders.slice(0, 10).map((order) => (
                 <tr key={order.id} className="hover:bg-gray-50 transition-colors">
                   <td className="py-2.5 font-mono text-xs text-gray-700">{order.orderNumber}</td>
-                  <td className="py-2.5 text-gray-600">Meja {order.table?.number ?? '—'}</td>
+                  <td className="py-2.5 text-gray-600">{order.orderType === 'TAKE_AWAY' || !order.table ? '🛍️ Take Away' : `Meja ${order.table.number}`}</td>
                   <td className="py-2.5 text-gray-500">
                     {new Date(order.createdAt).toLocaleTimeString('id-ID', {
                       hour: '2-digit',

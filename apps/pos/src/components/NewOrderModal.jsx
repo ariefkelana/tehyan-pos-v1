@@ -19,6 +19,7 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [cart, setCart] = useState([]);
 
+  const [orderType, setOrderType] = useState('DINE_IN');
   const [tableId, setTableId] = useState('');
   const [customerName, setCustomerName] = useState('');
   const [customerWa, setCustomerWa] = useState('');
@@ -196,8 +197,8 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
   const totalAmount = cart.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
   const handleSubmit = async (openPaymentImmediately) => {
-    if (!tableId) {
-      toast.error('Pilih meja terlebih dahulu.');
+    if (orderType === 'DINE_IN' && !tableId) {
+      toast.error('Pilih meja terlebih dahulu untuk pesanan Dine-In.');
       return;
     }
     if (cart.length === 0) {
@@ -208,7 +209,8 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
     setSubmitting(true);
     try {
       const payload = {
-        tableId: parseInt(tableId, 10),
+        orderType,
+        tableId: orderType === 'DINE_IN' ? parseInt(tableId, 10) : null,
         customerName: customerName.trim() || undefined,
         customerWa: customerWa.trim() || undefined,
         notes: orderNotes.trim() || undefined,
@@ -349,22 +351,60 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {/* Order Type Toggle */}
+            <div>
+              <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Tipe Pesanan</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setOrderType('DINE_IN')}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    orderType === 'DINE_IN'
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                      : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  🍽️ Dine-In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOrderType('TAKE_AWAY')}
+                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                    orderType === 'TAKE_AWAY'
+                      ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
+                      : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-50'
+                  }`}
+                >
+                  🛍️ Take Away
+                </button>
+              </div>
+            </div>
+
             {/* Table & Customer Fields */}
             <div className="grid grid-cols-2 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Meja *</label>
-                <select
-                  value={tableId}
-                  onChange={(e) => setTableId(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                >
-                  {tables.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Meja {String(t.number).padStart(2, '0')}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {orderType === 'DINE_IN' ? (
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Meja *</label>
+                  <select
+                    value={tableId}
+                    onChange={(e) => setTableId(e.target.value)}
+                    className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  >
+                    {tables.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        Meja {String(t.number).padStart(2, '0')}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Meja</label>
+                  <div className="w-full rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+                    🛍️ Take Away
+                  </div>
+                </div>
+              )}
               <div>
                 <label className="block text-[11px] font-bold text-gray-500 uppercase mb-1">Nama Pembeli</label>
                 <input

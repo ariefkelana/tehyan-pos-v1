@@ -164,8 +164,8 @@ export default function PrintReceipt({ order, payment, onClose, customSettings }
             )}
             {settings.showTableNumber && (
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5px' }}>
-                <span>Meja      :</span>
-                <span style={{ fontWeight: 'bold' }}>Meja {order.table?.number ?? '—'}</span>
+                <span>Layanan   :</span>
+                <span style={{ fontWeight: 'bold' }}>{order.orderType === 'TAKE_AWAY' || !order.table ? 'Take Away' : `Meja ${order.table.number}`}</span>
               </div>
             )}
             {settings.showCustomerName && order.customerName && (

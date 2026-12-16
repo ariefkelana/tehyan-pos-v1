@@ -337,7 +337,8 @@ router.patch(
 router.post(
   '/orders',
   [
-    body('tableId').isInt({ min: 1 }).withMessage('Valid tableId is required.'),
+    body('orderType').optional().isIn(['DINE_IN', 'TAKE_AWAY']).withMessage('Tipe pesanan tidak valid.'),
+    body('tableId').optional({ nullable: true }).isInt({ min: 1 }).withMessage('Valid tableId is required.'),
     body('items').isArray({ min: 1 }).withMessage('At least one item is required.'),
     body('items.*.productId').isInt({ min: 1 }).withMessage('Each item must have a valid productId.'),
     body('items.*.quantity').isInt({ min: 1 }).withMessage('Each item quantity must be at least 1.'),
@@ -350,14 +351,22 @@ router.post(
     if (handleValidationErrors(req, res)) return;
 
     const { tableId, items, notes, customerWa, customerName } = req.body;
+    const orderType = req.body.orderType === 'TAKE_AWAY' ? 'TAKE_AWAY' : 'DINE_IN';
+    const resolvedTableId = orderType === 'TAKE_AWAY' ? null : (tableId ? parseInt(tableId, 10) : null);
+
+    if (orderType === 'DINE_IN' && !resolvedTableId) {
+      return res.status(422).json({ success: false, message: 'Meja wajib dipilih untuk pesanan Dine-In.' });
+    }
 
     try {
-      // Verify table exists
-      const table = await req.prisma.table.findUnique({
-        where: { id: parseInt(tableId, 10) },
-      });
-      if (!table) {
-        return res.status(404).json({ success: false, message: 'Table not found.' });
+      // Verify table exists when Dine-In
+      if (resolvedTableId) {
+        const table = await req.prisma.table.findUnique({
+          where: { id: resolvedTableId },
+        });
+        if (!table) {
+          return res.status(404).json({ success: false, message: 'Table not found.' });
+        }
       }
 
       // Fetch all requested products in one query
@@ -426,7 +435,8 @@ router.post(
         const newOrder = await tx.order.create({
           data: {
             orderNumber,
-            tableId: parseInt(tableId, 10),
+            orderType,
+            tableId: resolvedTableId,
             totalAmount,
             notes: notes || null,
             customerWa: customerWa || null,
@@ -441,11 +451,13 @@ router.post(
           },
         });
 
-        // Update table status to OCCUPIED
-        await tx.table.update({
-          where: { id: parseInt(tableId, 10) },
-          data: { status: 'OCCUPIED' },
-        });
+        // Update table status to OCCUPIED only for Dine-In
+        if (resolvedTableId) {
+          await tx.table.update({
+            where: { id: resolvedTableId },
+            data: { status: 'OCCUPIED' },
+          });
+        }
 
         // Deduct stock
         for (const item of orderItems) {
@@ -464,7 +476,8 @@ router.post(
       req.io.to('cashier-room').emit('new-order', {
         orderId: order.id,
         orderNumber: order.orderNumber,
-        tableNumber: order.table.number,
+        orderType: order.orderType,
+        tableNumber: order.table?.number || null,
         totalAmount: order.totalAmount,
         itemCount: order.items.length,
         items: order.items.map((i) => ({
@@ -563,7 +576,7 @@ router.patch(
           include: { table: true },
         });
 
-        if (status === 'CANCELLED') {
+        if (status === 'CANCELLED' && updatedOrder.tableId) {
           await tx.table.update({
             where: { id: updatedOrder.tableId },
             data: { status: 'AVAILABLE' },
@@ -574,11 +587,13 @@ router.patch(
       });
 
       // Notify customer table room about status change
-      req.io.to(`table-${order.tableId}`).emit('order:status-updated', {
-        orderId: order.id,
-        orderNumber: order.orderNumber,
-        status: order.status,
-      });
+      if (order.tableId) {
+        req.io.to(`table-${order.tableId}`).emit('order:status-updated', {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          status: order.status,
+        });
+      }
 
       // Notify all cashiers
       req.io.to('cashier-room').emit('order:updated', {
