@@ -82,22 +82,17 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
       return;
     }
 
-    if (product.modifiers && product.modifiers.length > 0) {
-      const defaults = {};
-      product.modifiers.forEach((mod) => {
-        if (mod.isRequired && mod.options?.length > 0) {
-          defaults[mod.id] = [mod.options[0]];
-        } else {
-          defaults[mod.id] = [];
-        }
-      });
-      setSelectedOptions(defaults);
-      setItemNote('');
-      setModifierTarget(product);
-      return;
-    }
-
-    addToCart(product, [], '');
+    const defaults = {};
+    (product.modifiers || []).forEach((mod) => {
+      if (mod.isRequired && mod.options?.length > 0) {
+        defaults[mod.id] = [mod.options[0]];
+      } else {
+        defaults[mod.id] = [];
+      }
+    });
+    setSelectedOptions(defaults);
+    setItemNote('');
+    setModifierTarget(product);
   };
 
   const addToCart = (product, modifiersList, notes) => {
@@ -434,7 +429,7 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
                   type="text"
                   value={orderNotes}
                   onChange={(e) => setOrderNotes(e.target.value)}
-                  placeholder="Take away / dll."
+                  placeholder="Catatan pesanan..."
                   className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>
@@ -535,7 +530,7 @@ export default function NewOrderModal({ onClose, onOrderCreated }) {
                 </button>
               </div>
 
-              {modifierTarget.modifiers.map((mod) => (
+              {(modifierTarget.modifiers || []).map((mod) => (
                 <div key={mod.id} className="space-y-1.5">
                   <p className="text-xs font-bold text-zinc-800">
                     {mod.name} {mod.isRequired && <span className="text-rose-500">*</span>}
