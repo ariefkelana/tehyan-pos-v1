@@ -8,6 +8,7 @@ import api from '../lib/api.js';
 import clsx from 'clsx';
 import PaymentModal from './PaymentModal.jsx';
 import PrintReceipt from './PrintReceipt.jsx';
+import NewOrderModal from './NewOrderModal.jsx';
 import { getReceiptSettings } from '../lib/receiptSettings.js';
 
 // Constants
@@ -149,6 +150,7 @@ export default function CashierView() {
   const [updatingId, setUpdatingId] = useState(null);
   const [paymentOrder, setPaymentOrder] = useState(null); // order to pay
   const [reprintOrder, setReprintOrder] = useState(null); // order to print receipt
+  const [showNewOrderModal, setShowNewOrderModal] = useState(false);
 
   
   
@@ -229,7 +231,14 @@ export default function CashierView() {
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowNewOrderModal(true)}
+              className="rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-sm"
+            >
+              + Order Baru
+            </button>
             <span
               className={clsx('h-2.5 w-2.5 rounded-full', 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]')} title={'Polling aktif'}
             />
@@ -334,6 +343,21 @@ export default function CashierView() {
           order={reprintOrder}
           payment={reprintOrder.payment}
           onClose={() => setReprintOrder(null)}
+        />
+      )}
+
+      {/* Manual Cashier Order Modal */}
+      {showNewOrderModal && (
+        <NewOrderModal
+          onClose={() => setShowNewOrderModal(false)}
+          onOrderCreated={(newOrder, openPayment) => {
+            setShowNewOrderModal(false);
+            setOrders((prev) => [newOrder, ...prev.filter((o) => o.id !== newOrder.id)]);
+            setSelectedOrder(newOrder);
+            if (openPayment) {
+              setPaymentOrder(newOrder);
+            }
+          }}
         />
       )}
     </div>
