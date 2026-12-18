@@ -93,7 +93,7 @@ export default function App() {
           </ul>
         </nav>
 
-        {/* Footer — user info + logout */}
+        {/* Footer - user info + logout */}
         <div className="border-t border-gray-200 px-4 py-4">
           <div className="flex items-center gap-2 mb-3">
             <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-500 text-xs font-bold text-gray-800">

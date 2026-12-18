@@ -1,5 +1,5 @@
 /**
- * ReportsDashboard — daily and weekly sales summary for the POS admin.
+ * ReportsDashboard - daily and weekly sales summary for the POS admin.
  */
 import React, { useState, useEffect, useCallback } from 'react';
 import clsx from 'clsx';

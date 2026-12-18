@@ -1,5 +1,5 @@
 /**
- * MenuManager — full CRUD interface for managing products/menu items.
+ * MenuManager - full CRUD interface for managing products/menu items.
  * Uses the useProducts hook for state management.
  */
 import React, { useState } from 'react';
@@ -184,7 +184,7 @@ export default function MenuManager() {
         </button>
       </div>
 
-      {/* Category Manager panel — collapsible */}
+      {/* Category Manager panel - collapsible */}
       {showCategories && (
         <CategoryManager categories={categories} onRefresh={fetchAll} />
       )}

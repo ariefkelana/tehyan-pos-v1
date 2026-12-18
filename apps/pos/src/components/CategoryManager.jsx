@@ -1,5 +1,5 @@
 /**
- * CategoryManager — inline CRUD panel for product categories.
+ * CategoryManager - inline CRUD panel for product categories.
  * Intended to be embedded inside MenuManager as a side panel or tab.
  */
 import React, { useState } from 'react';

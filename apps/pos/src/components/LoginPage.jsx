@@ -1,5 +1,5 @@
 /**
- * LoginPage — full-screen login form for POS cashier.
+ * LoginPage - full-screen login form for POS cashier.
  * Uses AuthContext login() method and shows field-level errors.
  */
 import React, { useState } from 'react';

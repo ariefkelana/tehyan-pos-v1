@@ -17,7 +17,7 @@ export function SkeletonBlock({ className }) {
   );
 }
 
-// Table skeleton — mimics the product/order table layout
+// Table skeleton - mimics the product/order table layout
 export function SkeletonTable({ rows = 5, cols = 5 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
@@ -43,7 +43,7 @@ export function SkeletonTable({ rows = 5, cols = 5 }) {
   );
 }
 
-// Order card skeleton — mimics CashierView order list items
+// Order card skeleton - mimics CashierView order list items
 export function SkeletonOrderCard() {
   return (
     <div className="space-y-3 p-4">
@@ -60,7 +60,7 @@ export function SkeletonOrderCard() {
   );
 }
 
-// KPI card skeleton — mimics ReportsDashboard stat cards
+// KPI card skeleton - mimics ReportsDashboard stat cards
 export function SkeletonKPI({ count = 4 }) {
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -75,7 +75,7 @@ export function SkeletonKPI({ count = 4 }) {
   );
 }
 
-// Product grid skeleton — mimics QR Web menu grid
+// Product grid skeleton - mimics QR Web menu grid
 export function SkeletonProductGrid({ count = 6 }) {
   return (
     <div className="grid grid-cols-2 gap-3">

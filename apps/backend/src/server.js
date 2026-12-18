@@ -70,7 +70,7 @@ const qrRouter = require('./routes/qr');
 const whatsappRouter = require('./routes/whatsapp');
 const logsRouter = require('./routes/logs');
 
-// Rate limiter — max 120 req/min per IP on API routes
+// Rate limiter - max 120 req/min per IP on API routes
 const rateLimit = require('express-rate-limit');
 const apiLimiter = rateLimit({
   windowMs: 60 * 1000,

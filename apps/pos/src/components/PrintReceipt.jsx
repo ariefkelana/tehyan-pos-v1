@@ -1,5 +1,5 @@
 /**
- * PrintReceipt — Generates a professional 80mm/58mm thermal receipt layout
+ * PrintReceipt - Generates a professional 80mm/58mm thermal receipt layout
  * and triggers window.print() via React Portal attached to document.body.
  * Layout and content are dynamically driven by Admin Receipt Settings.
  */

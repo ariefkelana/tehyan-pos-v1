@@ -1,5 +1,5 @@
 /**
- * TableManager — real-time view of all tables and their current status.
+ * TableManager - real-time view of all tables and their current status.
  * Allows cashier to manually change table status.
  */
 import React, { useState, useEffect } from 'react';
@@ -120,7 +120,7 @@ export default function TableManager() {
                 {/* Status badge */}
                 <span className="mt-2 text-xs font-semibold">{cfg.label}</span>
 
-                {/* Actions — appear on hover */}
+                {/* Actions - appear on hover */}
                 <div className="mt-3 flex w-full flex-col gap-1.5 opacity-0 transition-opacity group-hover:opacity-100">
                   {Object.entries(STATUS_CONFIG)
                     .filter(([key]) => key !== table.status)

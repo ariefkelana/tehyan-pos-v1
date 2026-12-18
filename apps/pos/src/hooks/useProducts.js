@@ -1,5 +1,5 @@
 /**
- * Custom hook — CRUD operations for the product/menu management page.
+ * Custom hook - CRUD operations for the product/menu management page.
  */
 import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';

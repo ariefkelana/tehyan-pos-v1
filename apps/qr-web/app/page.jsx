@@ -1,4 +1,4 @@
-// Root page — shown when user visits "/" without a table ID
+// Root page - shown when user visits "/" without a table ID
 
 import Link from 'next/link';
 

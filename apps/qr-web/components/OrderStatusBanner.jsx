@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * OrderStatusBanner — shown at top of customer menu page after a successful order.
+ * OrderStatusBanner - shown at top of customer menu page after a successful order.
  * Connects to Socket.io and listens for order status updates from the backend.
  *
  * Props:

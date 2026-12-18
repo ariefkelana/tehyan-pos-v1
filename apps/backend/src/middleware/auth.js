@@ -28,7 +28,7 @@ const requireAuth = async (req, res, next) => {
 };
 
 /**
- * Middleware — requires user to have ADMIN or SUPER_ADMIN role.
+ * Middleware - requires user to have ADMIN or SUPER_ADMIN role.
  * Must be used AFTER requireAuth.
  */
 const requireAdmin = (req, res, next) => {
@@ -39,7 +39,7 @@ const requireAdmin = (req, res, next) => {
 };
 
 /**
- * Middleware — requires user to have SUPER_ADMIN role.
+ * Middleware - requires user to have SUPER_ADMIN role.
  * Must be used AFTER requireAuth.
  */
 const requireSuperAdmin = (req, res, next) => {
