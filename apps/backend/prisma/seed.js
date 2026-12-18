@@ -1,5 +1,3 @@
-// File: apps/backend/prisma/seed.js
-
 'use strict';
 
 const { PrismaClient } = require('@prisma/client');

@@ -1,5 +1,3 @@
-// File: apps/backend/src/routes/api.js
-
 'use strict';
 
 const express = require('express');

@@ -1,4 +1,3 @@
-// File: apps/qr-web/app/[tableId]/TableMenuClient.jsx
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';

@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/WhatsAppSettings.jsx
 import React, { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import api from '../lib/api';

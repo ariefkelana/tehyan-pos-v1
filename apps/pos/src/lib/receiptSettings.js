@@ -1,5 +1,3 @@
-// File: apps/pos/src/lib/receiptSettings.js
-
 export const DEFAULT_RECEIPT_SETTINGS = {
   paperSize: '80mm', // '80mm' | '58mm'
   storeName: 'KEDAI TEHYAN',

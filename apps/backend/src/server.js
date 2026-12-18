@@ -1,5 +1,3 @@
-// File: apps/backend/src/server.js
-
 'use strict';
 
 require('dotenv').config();

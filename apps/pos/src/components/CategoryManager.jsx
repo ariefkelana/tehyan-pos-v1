@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/CategoryManager.jsx
 /**
  * CategoryManager — inline CRUD panel for product categories.
  * Intended to be embedded inside MenuManager as a side panel or tab.

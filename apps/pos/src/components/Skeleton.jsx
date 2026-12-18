@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/Skeleton.jsx
 /**
  * Reusable skeleton loading components.
  * Usage: <SkeletonTable rows={5} /> or <SkeletonCard />

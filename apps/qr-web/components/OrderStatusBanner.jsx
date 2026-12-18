@@ -1,4 +1,3 @@
-// File: apps/qr-web/components/OrderStatusBanner.jsx
 'use client';
 
 /**

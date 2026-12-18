@@ -1,4 +1,3 @@
-// File: apps/backend/src/routes/qr.js
 'use strict';
 
 /**

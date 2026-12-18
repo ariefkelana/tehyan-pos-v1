@@ -1,4 +1,3 @@
-// File: apps/backend/src/utils/responseHelper.js
 'use strict';
 
 /**

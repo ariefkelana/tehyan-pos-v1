@@ -1,4 +1,3 @@
-// File: apps/backend/src/routes/whatsapp.js
 'use strict';
 
 const express = require('express');

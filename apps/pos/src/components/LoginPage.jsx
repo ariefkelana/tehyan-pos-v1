@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/LoginPage.jsx
 /**
  * LoginPage — full-screen login form for POS cashier.
  * Uses AuthContext login() method and shows field-level errors.

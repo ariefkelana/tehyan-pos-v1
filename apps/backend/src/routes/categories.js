@@ -1,4 +1,3 @@
-// File: apps/backend/src/routes/categories.js
 'use strict';
 
 const express = require('express');

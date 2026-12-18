@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/ErrorBoundary.jsx
 /**
  * ErrorBoundary — catches runtime errors in the React tree
  * and shows a friendly fallback UI instead of a white screen.

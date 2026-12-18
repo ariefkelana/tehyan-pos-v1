@@ -1,5 +1,3 @@
-// File: apps/qr-web/app/layout.jsx
-
 import './globals.css';
 import BackgroundMural from '../components/BackgroundMural.jsx';
 

@@ -1,4 +1,3 @@
-// File: apps/backend/src/middleware/errorHandler.js
 'use strict';
 
 /**

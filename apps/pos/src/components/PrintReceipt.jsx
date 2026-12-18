@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/PrintReceipt.jsx
 /**
  * PrintReceipt — Generates a professional 80mm/58mm thermal receipt layout
  * and triggers window.print() via React Portal attached to document.body.

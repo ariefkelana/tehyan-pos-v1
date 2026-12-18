@@ -1,4 +1,3 @@
-// File: apps/qr-web/app/page.jsx
 // Root page — shown when user visits "/" without a table ID
 
 import Link from 'next/link';

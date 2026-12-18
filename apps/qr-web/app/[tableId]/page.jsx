@@ -1,4 +1,3 @@
-// File: apps/qr-web/app/[tableId]/page.jsx
 // This is a Server Component that fetches products and table info,
 // then renders a Client-side interactive menu page.
 

@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/TableManager.jsx
 /**
  * TableManager — real-time view of all tables and their current status.
  * Allows cashier to manually change table status.

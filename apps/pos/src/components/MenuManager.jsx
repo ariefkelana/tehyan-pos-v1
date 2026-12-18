@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/MenuManager.jsx
 /**
  * MenuManager — full CRUD interface for managing products/menu items.
  * Uses the useProducts hook for state management.

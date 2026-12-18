@@ -1,4 +1,3 @@
-// File: apps/pos/src/components/ReportsDashboard.jsx
 /**
  * ReportsDashboard — daily and weekly sales summary for the POS admin.
  */

@@ -1,4 +1,3 @@
-// File: apps/pos/src/hooks/useProducts.js
 /**
  * Custom hook — CRUD operations for the product/menu management page.
  */

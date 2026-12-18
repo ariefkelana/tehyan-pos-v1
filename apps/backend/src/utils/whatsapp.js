@@ -1,4 +1,3 @@
-// File: apps/backend/src/utils/whatsapp.js
 'use strict';
 
 /**

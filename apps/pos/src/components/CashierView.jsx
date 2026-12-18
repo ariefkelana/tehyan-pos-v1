@@ -1,5 +1,3 @@
-// File: apps/pos/src/components/CashierView.jsx
-
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { formatDistanceToNow } from 'date-fns';

@@ -1,5 +1,3 @@
-// File: apps/pos/src/App.jsx
-
 import React, { useState } from 'react';
 import CashierView from './components/CashierView.jsx';
 import MenuManager from './components/MenuManager.jsx';
